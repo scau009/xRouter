@@ -1,0 +1,12 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(php --version)",
+      "Bash(docker --version)",
+      "Bash(docker info)"
+    ]
+  },
+  "hooks": {
+    "PostToolUse": "f=\"{{file_path}}\"; case \"$f\" in *.php) cd /Users/gongzirong/Code/radiant/xRouter/backend && vendor/bin/php-cs-fixer fix --quiet \"$f\" 2>/dev/null;; *.ts|*.tsx|*.js|*.jsx|*.json|*.css) cd /Users/gongzirong/Code/radiant/xRouter/frontend && npx prettier --write \"$f\" 2>/dev/null;; esac"
+  }
+}

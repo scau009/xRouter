@@ -1,0 +1,25 @@
+parameters:
+    level: 9
+    paths:
+        - src/
+    excludePaths:
+        - src/Kernel.php
+    doctrine:
+        objectManagerLoader: tests/bootstrap.php
+    symfony:
+        containerXmlPath: var/cache/dev/App_KernelDevDebugContainer.xml
+
+includes:
+    - vendor/phpstan/phpstan-doctrine/extension.neon
+    - vendor/phpstan/phpstan-symfony/extension.neon
+
+services:
+    - class: App\Shared\Infrastructure\PHPStan\DomainLayerNoInfrastructureRule
+      tags:
+          - phpstan.rules.rule
+    - class: App\Shared\Infrastructure\PHPStan\ControllerMustNotInjectRepositoryRule
+      tags:
+          - phpstan.rules.rule
+    - class: App\Shared\Infrastructure\PHPStan\CommandMustHaveHandlerRule
+      tags:
+          - phpstan.rules.rule

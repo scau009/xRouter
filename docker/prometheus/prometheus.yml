@@ -1,0 +1,13 @@
+global:
+  scrape_interval: 15s
+
+scrape_configs:
+  - job_name: 'php'
+    static_configs:
+      - targets: ['php:9000']
+        labels:
+          service: 'xrouter-api'
+
+  - job_name: 'node'
+    static_configs:
+      - targets: ['node-exporter:9100']

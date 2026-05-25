@@ -1,0 +1,23 @@
+
+services:
+###> doctrine/doctrine-bundle ###
+  mysql:
+    image: mysql:8.0
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: xrouter
+      MYSQL_USER: xrouter
+      MYSQL_PASSWORD: xrouter
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      timeout: 5s
+      retries: 10
+      start_period: 60s
+    volumes:
+      - mysql_data:/var/lib/mysql:rw
+###< doctrine/doctrine-bundle ###
+
+volumes:
+###> doctrine/doctrine-bundle ###
+  mysql_data:
+###< doctrine/doctrine-bundle ###

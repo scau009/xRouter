@@ -1,0 +1,30 @@
+parameters:
+
+services:
+    _defaults:
+        autowire: true
+        autoconfigure: true
+
+    App\:
+        resource: '../src/'
+        exclude:
+            - '../src/Kernel.php'
+
+    # Repository bindings
+    App\PackageManagement\Domain\Repository\PackageRepositoryInterface:
+        class: App\PackageManagement\Infrastructure\Persistence\Doctrine\PackageRepository
+        public: true
+
+    App\TrackingSync\Domain\Repository\TrackingEventRepositoryInterface:
+        class: App\TrackingSync\Infrastructure\Persistence\Doctrine\TrackingEventRepository
+        public: true
+
+    # Event subscriber
+    App\Shared\Presentation\Api\Exception\ApiExceptionHandler:
+        tags:
+            - { name: kernel.event_listener, event: kernel.exception }
+
+    # QueryBus uses the query bus (not the command bus)
+    App\Infrastructure\Queue\QueryBus:
+        arguments:
+            $queryBus: '@messenger.bus.default'

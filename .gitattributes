@@ -1,0 +1,39 @@
+# Enforce LF line endings
+* text=auto eol=lf
+
+# PHP
+*.php text diff=php
+
+# Frontend
+*.ts text
+*.tsx text
+*.js text
+*.jsx text
+*.json text
+*.css text
+*.html text
+
+# Config
+*.yml text
+*.yaml text
+*.xml text
+*.neon text
+*.env text
+*.env.* text
+
+# Binaries
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.svg text
+*.woff binary
+*.woff2 binary
+*.ttf binary
+
+# Generated / Vendors
+/backend/var/ -text
+/backend/vendor/ -text
+/frontend/node_modules/ -text
+/frontend/dist/ -text

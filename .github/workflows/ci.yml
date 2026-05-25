@@ -1,0 +1,100 @@
+name: CI
+
+on: [push, pull_request]
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: root
+          MYSQL_DATABASE: xrouter_test
+          MYSQL_USER: xrouter
+          MYSQL_PASSWORD: xrouter
+        ports:
+          - 3306:3306
+        options: --health-cmd="mysqladmin ping" --health-interval=5s --health-timeout=3s --health-retries=10
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          tools: composer, php-cs-fixer, phpstan
+          extensions: pdo, pdo_mysql, redis
+
+      - name: Install dependencies
+        working-directory: backend
+        run: composer install --prefer-dist --no-interaction
+
+      - name: PHP-CS-Fixer
+        working-directory: backend
+        run: php-cs-fixer fix --dry-run --diff
+
+      - name: Warmup cache (PHPStan dependency)
+        working-directory: backend
+        run: php bin/console cache:clear --no-interaction
+
+      - name: Dependency audit
+        working-directory: backend
+        run: composer audit
+
+      - name: PHPStan
+        working-directory: backend
+        run: phpstan analyse --level=9 --no-progress
+
+      - name: Setup test database
+        working-directory: backend
+        run: php bin/console doctrine:migrations:migrate --no-interaction
+        env:
+          DATABASE_URL: mysql://xrouter:xrouter@127.0.0.1:3306/xrouter_test?serverVersion=8.0.32&charset=utf8mb4
+          APP_ENV: test
+
+      - name: PHPUnit
+        working-directory: backend
+        run: vendor/bin/phpunit
+        env:
+          DATABASE_URL: mysql://xrouter:xrouter@127.0.0.1:3306/xrouter_test?serverVersion=8.0.32&charset=utf8mb4
+          APP_ENV: test
+
+  frontend:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: 'npm'
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install dependencies
+        working-directory: frontend
+        run: npm ci
+
+      - name: Lint
+        working-directory: frontend
+        run: npm run lint
+
+      - name: Dependency audit
+        working-directory: frontend
+        run: npm audit --audit-level=high
+
+      - name: Type check
+        working-directory: frontend
+        run: npx tsc --noEmit
+
+      - name: Test
+        working-directory: frontend
+        run: npm run test -- --run
+
+      - name: Build
+        working-directory: frontend
+        run: npm run build

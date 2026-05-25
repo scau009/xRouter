@@ -1,0 +1,9 @@
+#!/bin/sh
+. "$(dirname "$0")/_/husky.sh"
+
+# Backend: auto-fix PHP code style
+cd backend && vendor/bin/php-cs-fixer fix --quiet src/ tests/ || true
+cd ..
+
+# Frontend: lint-staged handles staged files
+cd frontend && npx lint-staged || true
